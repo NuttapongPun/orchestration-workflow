@@ -94,7 +94,7 @@ Every stack except `free` needs its provider linked first with `opencode auth lo
 - **OpenCode** needs 2.0 or newer. On macOS, run `brew install anomalyco/tap/opencode-v2`. That formula conflicts with the v1 `opencode` formula, so uninstall v1 first.
 - In every runtime, `investigate` and `review` have a full shell, so they stay read-only only because their prompts say so. A prompt-injected model can ignore that.
 - `investigate` browses the web, so a page it reads can inject commands, including ones that print API keys from the environment.
-- The `generate-image` skill uses `codex` to generate images when it is installed, and `agy` otherwise. It runs `agy` with `--dangerously-skip-permissions`, which lets `agy` run any command without asking.
+- The `generate-image` skill uses `codex` to generate images when it is installed.
 
 ## Optional companion skills
 
@@ -114,7 +114,7 @@ npx skills add kepano/obsidian-skills --global --skill defuddle
 npx skills add anthropics/skills --global --skill frontend-design
 ```
 
-**`generate-image`** makes an image asset from a reference image or from a description. It processes a reference locally when that is good enough, and otherwise has `codex`, then `agy`, generate it, which spends that agent's usage. The main installer already installs it. To install only this skill:
+**`generate-image`** makes an image asset from a reference image or from a description. It processes a reference locally when that is good enough, and otherwise has `codex` generate it, which spends that agent's usage. The main installer already installs it. To install only this skill:
 
 ```bash
 npx skills add NuttapongPun/orchestration-workflow --global --skill generate-image

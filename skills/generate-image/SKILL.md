@@ -1,6 +1,6 @@
 ---
 name: generate-image
-description: "Makes or fixes an image asset, from a reference image or from a description alone. Processes a reference locally (crop, resize, trim, transparent background, format conversion, compression) when that can meet the quality bar, and generates a new image through an installed image-capable CLI agent (codex, then agy) when the source is too small or too poor, or when there is no reference. Decides whether text is generated in the image, added locally, or left to HTML. Use when a task needs an icon, logo, illustration, banner, hero image, ad, or other image file, made from a reference or from a request such as \"generate a banner for X\"."
+description: "Makes or fixes an image asset, from a reference image or from a description alone. Processes a reference locally (crop, resize, trim, transparent background, format conversion, compression) when that can meet the quality bar, and generates a new image through an installed image-capable CLI agent (codex) when the source is too small or too poor, or when there is no reference. Decides whether text is generated in the image, added locally, or left to HTML. Use when a task needs an icon, logo, illustration, banner, hero image, ad, or other image file, made from a reference or from a request such as \"generate a banner for X\"."
 ---
 
 # Generate image
@@ -12,7 +12,7 @@ Make the asset with local tools when a reference is good enough. Generate a new 
 Check, do not assume. Tools differ by machine.
 
 ```sh
-for c in magick sips ffmpeg pngquant oxipng cwebp vips rembg uv uvx codex agy gemini jq; do printf '%s: ' "$c"; command -v "$c" || echo missing; done
+for c in magick sips ffmpeg pngquant oxipng cwebp vips rembg uv uvx codex gemini; do printf '%s: ' "$c"; command -v "$c" || echo missing; done
 ```
 
 - `magick` is ImageMagick 7. Use `magick`, not the deprecated `convert`.
@@ -149,7 +149,7 @@ Some viewers show fully transparent pixels as black and reveal stray color hidde
 
 ## 6. Generate
 
-Use the first generator that `command -v` finds, in this order: `codex`, `agy`, then any other CLI that can make images (for example `gemini` with an image extension; not confirmed here, check its `--help` first). `claude` and `opencode` cannot generate images on their own; do not try them.
+Use `codex` when `command -v` finds it. If it is missing, use another CLI that can make images (for example `gemini` with an image extension; not confirmed here, check its `--help` first). `claude` and `opencode` cannot generate images on their own; do not try them. Do not run `agy` (the Google Antigravity CLI) even if it is installed, because Google does not support other coding agents wrapping `agy` on consumer plans, and doing so can get the account suspended.
 
 Rules for every generator run:
 
@@ -160,7 +160,7 @@ Rules for every generator run:
 - After every run, run the checks in step 5, including the text check.
 - Ask for transparency, but expect to key it out yourself. If the result has no real alpha, the next attempt asks for a flat solid background in a color the subject does not use (for example `#00ff00`), which keys out cleanly with the commands in step 5.
 
-The generators pick their own size. Past `codex` outputs here were 1254 to 2172 px on the long edge (1254x1254, 1536x1024, 1844x853, 2172x724), and `agy` gave 1024x1024. A 1024 px edge covers about 500 CSS pixels at 2x, so a wide banner often falls short. So:
+The generators pick their own size. Past `codex` outputs here were 1254 to 2172 px on the long edge (1254x1254, 1536x1024, 1844x853, 2172x724). A wide banner can fall short of its 2x target. So:
 
 1. Ask for the aspect ratio in the prompt, for example "Landscape, aspect ratio 3:1."
 2. Measure what comes back with the identify line in step 2, and crop to the exact ratio with the ratio crop in step 5.
@@ -193,40 +193,9 @@ Add "Transparent background." to the prompt when the asset needs one.
 
 In the test, from an empty scratch directory, this asked for a 3:1 coffee shop banner with the headline "Fresh every morning". It exited 0 after 52 seconds and wrote a 2172x724 PNG (`srgb`, no alpha), exactly 3:1, with every word of the headline correct. Codex still printed "Reading additional input from stdin..." to stderr, then ran to the end without waiting. The stderr log shows the session id.
 
-### agy, Google Antigravity CLI (partly confirmed, agy 1.5.6)
-
-Use agy only when `codex` is missing. Before the first agy run in a session, tell the user that agy will run with `--dangerously-skip-permissions`, which lets it run any command as the user, and that it may read files outside the scratch directory and install packages. Those installs break the ask-before-install rule in step 1, and nothing in this skill can stop them.
-
-Before you run agy, check that `jq` exists, because the transcript check below needs it. If it is missing, ask the user to approve installing `jq`, for example: "Install jq to list what agy did." If they decline, do not use agy.
-
-agy has no image-attach flag, so name the reference by absolute path. Its `generate_image` tool (run by an `image-generator` subagent) takes that path as input. `-p` takes the next argument as the prompt, so put every flag before `-p "<prompt>"`; `-p --dangerously-skip-permissions` fails with exit 2. Antigravity's headless docs say that without `--dangerously-skip-permissions` a headless run silently skips steps that need approval and still exits 0 (unconfirmed here). Upstream issue reports say `-p` can hang without a terminal (unconfirmed here; the test run, with stdin from `/dev/null`, did not hang), so close stdin and set `--print-timeout`.
-
-```sh
-cd "$SCRATCH" && agy --dangerously-skip-permissions --output-format json --print-timeout 300s \
-  -p "Use the generate_image tool to make <what> based on the reference image at $SCRATCH/ref.png. <style, colors>. <text>. Solid #00ff00 background. Then copy the generated image to $SCRATCH/gen.png and print its path. Do not read other files and do not install anything." \
-  < /dev/null > "$SCRATCH/agy.json"
-```
-
-In the test this exited 0 after 267 seconds and used the reference. The image was done after about one minute. In the rest of the run agy read other files in the scratch directory, read its own old conversation databases with `sqlite3`, ran `find <dir> -maxdepth 3` on a directory two levels above its working directory, ran `head` on unrelated files outside the scratch directory, and ran `uv run --with pillow` twice, which put Pillow in the uv cache without asking anyone. The scratch directory limits none of this; it only keeps unrelated project files out of agy's starting view. The test prompt had neither the "Solid #00ff00 background" sentence nor the last sentence, and its text was `No text.`. So whether either sentence works with agy, and whether agy renders generated text correctly, is unconfirmed.
-
-Without a reference, drop "based on the reference image at $SCRATCH/ref.png" and add the aspect ratio. That variant has not run (unconfirmed here).
-
-The JSON output holds only `conversation_id`, `status`, `response`, duration, and usage, with no record of tool calls, and stderr was empty. agy keeps a transcript per conversation and per subagent. This read-only command listed every tool call of the test run, including the subagent's `generate_image`:
-
-```sh
-B=~/.gemini/antigravity-cli/brain; ID=$(jq -r .conversation_id "$SCRATCH/agy.json")
-for c in "$ID" $(ls "$B/$ID/.system_generated/subagents" | sed 's/\.json$//'); do
-  jq -r 'select(.tool_calls) | .tool_calls[] | "\(.name) \(.args | tostring)"' "$B/$c/.system_generated/logs/transcript.jsonl"
-done
-```
-
-Run it after every agy run. This layout is undocumented and may change. `agy --help` also lists `--sandbox` ("Run in a sandbox with terminal restrictions enabled") and `--mode` (`accept-edits`, `auto`, `plan`); neither was tried, so whether they limit reads or installs is unconfirmed.
-
-The tool wrote a 1024x1024 JPEG (`srgb`, no alpha) with a fake checkerboard where transparency was asked for, under `~/.gemini/antigravity-cli/brain/<conversation_id>/`. A corner flood with `-fuzz 25%` from white cleared that checkerboard in the test, but a solid key color is safer.
-
 ## 7. Place the result and report
 
 1. Copy the result into the project at a new path. Never overwrite an existing asset. If `hero.png` exists, write `hero-v2.png` (or the next free number) and update references only if the task asks for it. Place a text-free master beside its outputs.
 2. Re-run the checks in step 5 on the copied file: pixel size, `opaque=False` and a channels value ending in `a` when transparency was asked for, a viewed preview, and every word of any text.
 3. If it fails, fix it locally (key out the background, crop, resize, overlay text, compress) or make one more generator attempt with a sharper prompt, within the cap of 3.
-4. Report the final absolute path, pixel size, channels, file size, and how it was made: which local commands, or which generator and prompt, and what you fixed afterwards. Say how far the size falls short of the target, if it does. List any scratch files and generator output folders you left. If agy ran, list every package it installed and every path outside the scratch directory it read or wrote, as its transcript shows them.
+4. Report the final absolute path, pixel size, channels, file size, and how it was made: which local commands, or which generator and prompt, and what you fixed afterwards. Say how far the size falls short of the target, if it does. List any scratch files and generator output folders you left.
