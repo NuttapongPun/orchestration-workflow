@@ -1,6 +1,6 @@
 # orchestration-workflow
 
-One orchestration workflow that works the same way in three coding agents, called runtimes here: **Claude Code**, **Codex**, and **OpenCode**. The model in your session becomes the **orchestrator**: it splits the job into tasks, writes a brief for each, sends them to **workers** (subagents that do the work), has the result reviewed, and reports once. It never writes code itself. Each worker runs on a tier: the hard tier is a stronger model or a higher effort level, and the easy tier is a cheaper model or a lower effort level, so cost follows difficulty. The four workers are the same in every runtime:
+One orchestration workflow that works the same way in four coding agents, called runtimes here: **Claude Code**, **Codex**, **Antigravity CLI**, and **OpenCode**. The model in your session becomes the **orchestrator**: it splits the job into tasks, writes a brief for each, sends them to **workers** (subagents that do the work), has the result reviewed, and reports once. It never writes code itself. Each worker runs on a tier: the hard tier is a stronger model or a higher effort level, and the easy tier is a cheaper model or a lower effort level, so cost follows difficulty. The four workers are the same in every runtime:
 
 - `investigate` reads code, runs commands, and searches the web to find facts. It changes nothing.
 - `easy-worker` does simple, well-defined changes on the easy tier.
@@ -11,7 +11,7 @@ If you are an AI agent setting this up for someone, read [`AGENTS.md`](AGENTS.md
 
 ## Install
 
-One command installs or updates everything. It finds which of the three runtimes are on your machine and installs the worker agents, the `orchestrate` skill, and the `generate-image` skill into each one.
+One command installs or updates everything. It finds which of the four runtimes are on your machine and installs the worker agents, the `orchestrate` skill, and the `generate-image` skill into each one.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/NuttapongPun/orchestration-workflow/main/install.sh | bash
@@ -42,6 +42,7 @@ Start a **fresh** session after installing. Only you can start the workflow. A m
 
 - **Claude Code:** type `/orchestrate`.
 - **Codex:** type `$orchestrate`.
+- **Antigravity CLI (`agy`):** type `/orchestrate`.
 - **OpenCode:** select the `orchestrate` primary agent.
 
 **Pick a strong orchestrator.** Your session's model plays the orchestrator, and it does the judgment work: splitting the job, writing briefs, and judging review verdicts. It spends few tokens, so a stronger model raises quality more than cost.
@@ -50,6 +51,7 @@ Start a **fresh** session after installing. Only you can start the workflow. A m
 |---|---|---|
 | Claude Code | Claude Fable 5.2, medium effort | `/model` |
 | Codex | GPT-6.2 Sol, medium reasoning effort | `/model` |
+| Antigravity CLI | Gemini 4 Neon (start on a strong model; `hard-worker` and `review` inherit it) | `--model` or model selector |
 | OpenCode | Set by the stack you installed | See [Pick an OpenCode stack](#pick-an-opencode-stack) |
 
 **Questions first.** When a request is unclear, the orchestrator first finds what it can through `investigate`. Then it asks every remaining question in one numbered message, each with a default. Reply "defaults" to accept them all. Once writing starts, it stops again for the plan gate or a step only you can take. Otherwise it takes the safe, reversible choice and lists it in the report.
@@ -92,7 +94,8 @@ Every stack except `free` needs its provider linked first with `opencode auth lo
 
 - **Codex** needs 0.153 or newer.
 - **OpenCode** needs 2.0 or newer. On macOS, run `brew install anomalyco/tap/opencode-v2`. That formula conflicts with the v1 `opencode` formula, so uninstall v1 first.
-- In every runtime, `investigate` and `review` have a full shell, so they stay read-only only because their prompts say so. A prompt-injected model can ignore that.
+- **Antigravity CLI (`agy`)** accepts only model tiers in subagent files (`flash` for `investigate` and `easy-worker`, `inherit` for `hard-worker` and `review`) and has no per-worker effort setting. Because `hard-worker` and `review` inherit the session model, `review` runs the same model as `hard-worker` and the orchestrator. Start the session on a strong model such as Gemini 4 Neon.
+- In every runtime, `investigate` and `review` have a full shell (and in Antigravity CLI, MCP tools stay available too), so they stay read-only only because their prompts say so. A prompt-injected model can ignore that.
 - `investigate` browses the web, so a page it reads can inject commands, including ones that print API keys from the environment.
 - The `generate-image` skill uses `codex` to generate images when it is installed.
 

@@ -7,6 +7,7 @@ Outputs (all inside this repo, never in $HOME):
   skills/orchestrate/          shared /orchestrate skill
   agents/claude/*.md           Claude Code subagents
   agents/codex/*.toml          Codex custom subagents
+  agents/antigravity/*.md      Antigravity CLI (agy) subagents
   agents/opencode/<stack>/*.md OpenCode subagents + primary orchestrate agent, one dir per model stack
 install.sh links these into each runtime (OpenCode: the stack chosen with --opencode-stack=<name>).
 """
@@ -29,8 +30,11 @@ EFFORT_CLAUDE = {"investigate": "high", "easy-worker": "high", "hard-worker": "h
 EFFORT_OPENAI = {"investigate": "low", "easy-worker": "medium", "hard-worker": "high", "review": "high"}
 
 MODELS = {
-    "claude":      {"easy": "sonnet",      "hard": "opus"},
+    "claude":      {"easy": "sonnet",        "hard": "opus"},
     "codex":       {"easy": "gpt-6.1-terra", "hard": "gpt-6.2-sol"},
+    # Antigravity CLI accepts tier names only and has no per-subagent effort setting; hard-tier
+    # workers inherit the session model.
+    "antigravity": {"easy": "flash",         "hard": "inherit"},
 }
 # Per-agent exceptions to the tier model, so the final check runs on the strongest model.
 # Claude Code: review runs Fable, above hard-worker's Opus. Codex: hard-worker runs GPT-6.1 Terra
@@ -524,6 +528,7 @@ Identify which runtime you are running in and read the matching file before doin
 
 - Claude Code: `references/claude-code.md`
 - Codex: `references/codex.md`
+- Antigravity CLI (`agy`): `references/antigravity.md`
 - OpenCode: `references/opencode.md`
 
 The reference file names the exact dispatch mechanism and model rule for that runtime. If no file matches your runtime, or you cannot read the matching file, stop and report **blocked on runtime binding**. If the binding is no longer in your context, for example after compaction, re-read it before the next dispatch.""",
@@ -614,6 +619,20 @@ for n, body in BODIES.items():
           f'model_reasoning_effort = "{EFFORT_OPENAI[n]}"\n'
           f'developer_instructions = """\n{body}"""\n')
 
+# ------------------------------------------------------------------ Antigravity
+# Tool names match agy 1.5.26 built-ins (unknown tool names can hang a subagent).
+# Leaving edit_file and write_file out removes direct edit tools for read-only workers, while
+# run_command and MCP tools stay available and are guarded by the prompt only.
+AG_REVIEW = ["read_file", "run_command", "manage_task"]
+AG_INVESTIGATE = AG_REVIEW + ["search_web"]
+AG_WRITE = ["read_file", "edit_file", "write_file", "run_command", "manage_task", "search_web"]
+for n, body in BODIES.items():
+    tools = AG_INVESTIGATE if n == "investigate" else (AG_REVIEW if n in READONLY else AG_WRITE)
+    fm = ["---", f"name: {n}", f"description: {DESC[n]}", "mainAgent: false", "subagent: true",
+          f"model: {model_for('antigravity', n)}", "tools:"]
+    fm += [f"  - {t}" for t in tools] + ["---", ""]
+    write(f"agents/antigravity/{n}.md", "\n".join(fm) + "\n" + body)
+
 # ------------------------------------------------------------------ OpenCode
 # OpenCode 2 format: `permissions` is an ordered rule list where the last match wins, so each
 # broad rule comes before its exceptions. A shell pattern ending in " *" also matches the bare command.
@@ -689,6 +708,16 @@ write("skills/orchestrate/references/codex.md", """# Codex binding
 - **Sandbox:** workers inherit the session's sandbox and approval settings; a worker file cannot change them. Read-only workers are read-only by their instructions only, so tell `investigate` and `review` in the brief not to modify files. The commander should run the session in `workspace-write` (the default): reviewers re-run or add checks when the worker's output falls short, which a `read-only` session blocks when they write caches or build output.
 - **Web search:** follows the session's `web_search` setting, for you and every worker alike. If a task needs live pages and search is not live, say so in the report.
 - **Available agents:** read the runtime's subagent tool description before dispatching. It is the source of truth for names and callable models.
+""")
+
+write("skills/orchestrate/references/antigravity.md", """# Antigravity CLI (agy) binding
+
+- **Dispatch:** the `invoke_subagent` tool with `TypeName` set to `investigate`, `easy-worker`, `hard-worker`, or `review`, plus `Role` and `Prompt`. Worker definitions live in `~/.gemini/config/agents/*.md`, or per workspace in `.agents/agents/`.
+- **Model rule:** pass `Model` explicitly on every `invoke_subagent` call: `flash` for `investigate` and `easy-worker`, and `inherit` for `hard-worker` and `review` (matching the tier pinned in each worker file). In Antigravity CLI, `hard-worker` and `review` intentionally inherit the session model (overriding the "never leave it on inherit" half of section 4), so the commander should start the session on a strong model such as Gemini 4 Neon. Never pass an exact model ID; `agy` accepts only tier names (`inherit`, `flash_lite`, `flash`, `pro`) and has no per-subagent effort setting.
+- **Read-only workers:** `investigate` and `review` omit `edit_file` and `write_file` from their `tools` list, but keep `run_command` and MCP tools, so tell them in the brief not to modify files.
+- **No nesting:** worker `tools` lists omit `invoke_subagent`.
+- **Concurrency:** call `invoke_subagent` for every ready task in the wave in the same turn so they run concurrently.
+- **Available agents:** read the available subagents listed in the system prompt or `invoke_subagent` tool description before dispatching. Do not rely on `agy agents`, which prints nothing. If the four workers are not listed, report blocked on worker availability.
 """)
 
 write("skills/orchestrate/references/opencode.md", """# OpenCode binding

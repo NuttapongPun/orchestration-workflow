@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install or update the orchestration workflow (shared /orchestrate and generate-image skills +
-# worker subagents) into every supported runtime found on this machine: Claude Code, Codex, OpenCode.
+# worker subagents) into every supported runtime found on this machine: Claude Code, Codex, Antigravity CLI, OpenCode.
 #
 # One-line install / update (copy mode):
 #   curl -fsSL https://raw.githubusercontent.com/NuttapongPun/orchestration-workflow/main/install.sh | bash
@@ -45,6 +45,7 @@ esac; done
 RUNTIMES=(
   "Claude Code|$HOME/.claude|$HOME/.claude/agents|claude|$HOME/.claude/skills"
   "Codex|$HOME/.codex|$HOME/.codex/agents|codex|$HOME/.codex/skills"
+  "Antigravity CLI|$HOME/.gemini/config|$HOME/.gemini/config/agents|antigravity|$HOME/.gemini/config/skills"
   "OpenCode|$HOME/.config/opencode|$HOME/.config/opencode/agents|opencode/$OC_STACK|"
 )
 # Workers this workflow no longer ships. An update deletes their installed files, under the same
@@ -77,7 +78,10 @@ if [[ $UNINSTALL -eq 1 ]]; then
   for rt in "${RUNTIMES[@]}"; do
     IFS='|' read -r name detect agents_dir src skills_dir <<<"$rt"
     # File names, not the source subdir: the OpenCode agents are removed whichever stack installed them.
-    for w in investigate easy-worker hard-worker review orchestrate "${RETIRED[@]}"; do
+    # Only OpenCode ships an orchestrate agent file, so leave any user-owned orchestrate.* in other runtimes alone.
+    agents=(investigate easy-worker hard-worker review "${RETIRED[@]}")
+    [[ "$src" == opencode/* ]] && agents+=(orchestrate)
+    for w in "${agents[@]}"; do
       for ext in md toml; do f="$agents_dir/$w.$ext"; [[ -e "$f" || -L "$f" ]] && rm -f "$f" && say "removed $f"; done
     done
     for s in "${SKILLS[@]}"; do
@@ -156,7 +160,7 @@ fi
 # ------------------------------------------------------------------ detect runtimes
 FOUND=(); MISSING=()
 for rt in "${RUNTIMES[@]}"; do IFS='|' read -r name detect _ _ _ <<<"$rt"; if [[ -d "$detect" ]]; then FOUND+=("$rt"); else MISSING+=("$name"); fi; done
-[[ ${#FOUND[@]} -eq 0 ]] && { say "No supported runtime found (Claude Code, Codex, OpenCode). Nothing to do."; exit 1; }
+[[ ${#FOUND[@]} -eq 0 ]] && { say "No supported runtime found (Claude Code, Codex, Antigravity CLI, OpenCode). Nothing to do."; exit 1; }
 say "Runtimes found: $(for rt in "${FOUND[@]}"; do IFS='|' read -r n _ <<<"$rt"; printf '%s; ' "$n"; done)"
 [[ ${#MISSING[@]} -gt 0 ]] && say "Not installed (skipped): ${MISSING[*]}"
 
@@ -352,10 +356,11 @@ cat <<EOF
 Done. Start a FRESH session and run /orchestrate (OpenCode: select the 'orchestrate' primary agent).
 
 Run the orchestrator on the strongest model you have. Suggested:
-  Claude Code  /model -> Fable 5.2 (medium effort)
-  Codex        /model -> GPT-6.2 Sol (medium reasoning effort)
-  OpenCode     the 'orchestrate' primary agent pins its model in agents/opencode/$OC_STACK/orchestrate.md
-               (installed stack: $OC_STACK; re-run with --opencode-stack=<name> to switch)
+  Claude Code      /model -> Fable 5.2 (medium effort)
+  Codex            /model -> GPT-6.2 Sol (medium reasoning effort)
+  Antigravity CLI  start on a strong model, e.g. Gemini 4 Neon (hard-worker and review inherit it)
+  OpenCode         the 'orchestrate' primary agent pins its model in agents/opencode/$OC_STACK/orchestrate.md
+                   (installed stack: $OC_STACK; re-run with --opencode-stack=<name> to switch)
 
 Update later: re-run this command$( [[ "$MODE" == "link" ]] && printf ', or git pull in the clone' ).
 EOF
