@@ -50,7 +50,7 @@ Start a **fresh** session after installing. Only you can start the workflow. A m
 | Runtime | Suggested orchestrator | How to set it |
 |---|---|---|
 | Claude Code | Claude Fable 5.2, medium effort | `/model` |
-| Codex | GPT-6.2 Sol, medium reasoning effort | `/model` |
+| Codex | GPT-6.3 Astra, medium reasoning effort | `/model` |
 | Antigravity CLI | Gemini 4 Neon (start on a strong model; `hard-worker` and `review` inherit it) | `--model` or model selector |
 | OpenCode | Set by the stack you installed | See [Pick an OpenCode stack](#pick-an-opencode-stack) |
 
