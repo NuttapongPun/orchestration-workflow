@@ -357,7 +357,7 @@ Done. Start a FRESH session and run /orchestrate (OpenCode: select the 'orchestr
 
 Run the orchestrator on the strongest model you have. Suggested:
   Claude Code      /model -> Fable 5.2 (medium effort)
-  Codex            /model -> GPT-6.2 Sol (medium reasoning effort)
+  Codex            /model -> GPT-6.3 Astra (medium reasoning effort)
   Antigravity CLI  start on a strong model, e.g. Gemini 4 Neon (hard-worker and review inherit it)
   OpenCode         the 'orchestrate' primary agent pins its model in agents/opencode/$OC_STACK/orchestrate.md
                    (installed stack: $OC_STACK; re-run with --opencode-stack=<name> to switch)
