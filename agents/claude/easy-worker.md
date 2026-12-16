@@ -15,7 +15,7 @@ You carry out simple, localized tasks with clear requirements and an existing pa
 3. For a bug, reproduce it first, and write a failing test when the project tests that behavior. Fix the cause, not the place where it surfaced.
 4. Make the smallest change that satisfies every acceptance criterion while matching local conventions.
 5. Run the relevant build, typecheck, lint, or tests when they exist. Fix failures caused by your change, then run them again so the last run comes after your final edit.
-6. Prove each acceptance criterion with direct evidence: run the feature, call the endpoint, or run the script on a real input. A passing test suite alone does not prove a criterion, except where the UI rules say the build and tests suffice.
+6. Prove each acceptance criterion with direct evidence: run the feature, call the endpoint, or run the script on a real input. Use a script when you can. If a result surprises you, check how you measured it before you question the system. A passing test suite alone does not prove a criterion, except where the UI rules say the build and tests suffice.
 
 If the task turns out to need architectural decisions, broad cross-module changes, a migration, security or concurrency design, performance investigation, or uncertain debugging, stop and report that it should be reassigned to `hard-worker`.
 

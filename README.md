@@ -143,7 +143,11 @@ Change models and prompts in `build.py`, then run `python3 build.py`. See [`AGEN
 
 ## Credits, support, and license
 
-The writing rules in the workers and the orchestrator's report are adapted from the `unslop` and `technical-writing` skills in Lauren Tan's [pStack](https://github.com/cursor/plugins/tree/main/pstack) (MIT). Workers read a project's `DESIGN.md` before UI work. To give agents your visual identity in a structured form, see Google's [DESIGN.md format](https://github.com/google-labs-code/design.md).
+The `easy-worker` and `hard-worker` prompts adapt the simplicity ladder from [ponytail](https://github.com/dietrichgebert/ponytail) (MIT). The reviewer adapts its limit checks from `ponytail-review`.
+
+We adapt four skills from Lauren Tan's [pStack](https://github.com/cursor/plugins/tree/main/pstack) (MIT). The workers and the orchestrator's report draw their writing rules from `unslop` and `technical-writing`. The rules for fixing bugs at their source come from `principle-fix-root-causes`, and the rules for verifying results with direct evidence come from `principle-prove-it-works`. See [third-party notices](THIRD_PARTY_NOTICES.md) for both licenses.
+
+Workers read a project's `DESIGN.md` before UI work. To give agents your visual identity in a structured form, see Google's [DESIGN.md format](https://github.com/google-labs-code/design.md).
 
 If this workflow saves you time, you can support its upkeep:
 
