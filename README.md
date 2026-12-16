@@ -64,7 +64,7 @@ Start a **fresh** session after installing. Only you can start the workflow. A m
 
 Otherwise it proceeds without asking. Read-only investigation runs before the gate. Answering the orchestrator's questions or suggesting changes is not approval. The orchestrator reports the plan again and waits for an explicit go.
 
-**At the end** you get one report that says either "ready for you" or "blocked on you", with the step only you can take. One `review` worker checks all non-trivial work. When the whole change is trivial, one file with no logic or behavior change, a worker still makes it but it skips review, and the report says "not reviewed". Workers clean up the processes and scratch files they started, and the report lists anything left behind.
+**At the end** you get one report that opens with either "ready for you" or "blocked on you", with the step only you can take. One `review` worker checks all non-trivial work. When the whole change is trivial, one file with no logic or behavior change, a worker still makes it but it skips review, and the report says "not reviewed". Workers clean up the processes and scratch files they started, and the report lists anything left behind.
 
 ## Pick an OpenCode stack
 

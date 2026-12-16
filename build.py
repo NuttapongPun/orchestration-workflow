@@ -510,13 +510,13 @@ When the last wave closes and you have judged its evidence and review, check eve
 
 Then tell the commander in one message:
 
+- **what's next**: either **ready for you**, the work is complete and every non-trivial change is reviewed, or **blocked on you**, naming the exact step only a human can take
 - **what was done**, task by task, with the evidence you judged, and "not reviewed" when the whole change was trivial
 - **the assumptions** you made where the request was open, and the choices you took instead of asking
 - **unresolved risks** and anything left open
 - **cleanup**: what the cleanup pass stopped or removed, or that nothing was left, the paths of the evidence screenshots kept, anything left running on purpose, and anything else still running or on disk
-- **what's next**: either **ready for you**, the work is complete and every non-trivial change is reviewed, or **blocked on you**, naming the exact step only a human can take
 
-Say which of the two it is in plain words, so the commander knows whether they are reviewing or acting. Write the report to these rules:
+Open the report with "ready for you" or "blocked on you". Give each task, assumption, risk, and cleanup entry its own line. Do not pack several of them into one line to save space. Put each task's evidence on indented lines below it so the commander can read the top-level lines on their own. Write the report to these rules:
 
 """ + WRITING_RULES
 
