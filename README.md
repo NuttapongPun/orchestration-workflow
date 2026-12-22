@@ -49,7 +49,7 @@ Start a **fresh** session after installing. Only you can start the workflow. A m
 
 | Runtime | Suggested orchestrator | How to set it |
 |---|---|---|
-| Claude Code | Claude Fable 5.2, medium effort | `/model` |
+| Claude Code | Claude Opus 5.6, medium effort | `/model` |
 | Codex | GPT-6.3 Astra, medium reasoning effort | `/model` |
 | Antigravity CLI | Gemini 4 Neon (start on a strong model; `hard-worker` and `review` inherit it) | `--model` or model selector |
 | OpenCode | Set by the stack you installed | See [Pick an OpenCode stack](#pick-an-opencode-stack) |
@@ -78,11 +78,11 @@ curl -fsSL https://raw.githubusercontent.com/NuttapongPun/orchestration-workflow
 |---|---|---|---|---|---|
 | `free` (default) | DeepSeek V4.1 Flash | DeepSeek V4.1 Flash | DeepSeek V4.1 Flash | DeepSeek V4.1 Flash | none (OpenCode Zen) |
 | `openai` | GPT-6.2 Sol | GPT-6.1 Terra | GPT-6.1 Terra | GPT-6.2 Sol | OpenAI |
-| `claude` | Claude Fable 5.2 | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Fable 5.2 | Anthropic |
+| `claude` | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Opus 5.6 | Claude Opus 5.6 | Anthropic |
 | `openai-openrouter` | GPT-6.2 Sol | GPT-6.1 Terra | GPT-6.1 Terra | GPT-6.2 Sol | OpenRouter |
-| `claude-openrouter` | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Opus 5.5 | OpenRouter |
+| `claude-openrouter` | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Opus 5.6 | Claude Opus 5.6 | OpenRouter |
 | `google-openrouter` | Gemini 4 Neon | Gemini 4 Neon | Gemini 4 Neon | Gemini 4 Carbon | OpenRouter |
-| `cheap-openrouter` | GPT-6.1 Terra | Muse Ember | GPT-6.1 Terra | Claude Haiku 5.5 | OpenRouter |
+| `cheap-openrouter` | GPT-6.1 Terra | Muse Ember | GPT-6.1 Terra | Claude Sonnet 5.6 | OpenRouter |
 
 Every stack except `free` needs its provider linked first with `opencode auth login`. Installing a different stack replaces the installed OpenCode agent files, so start a fresh session afterwards. The `free` stack costs nothing, but its model is weaker, so read the review verdicts yourself. The free offer is for a limited time.
 

@@ -1,7 +1,7 @@
 ---
 description: Orchestrator that plans work, routes tasks by tier, and verifies non-trivial results through review before finishing
 mode: primary
-model: anthropic/claude-fable-5-2#medium
+model: anthropic/claude-opus-5-6#medium
 color: "#a78bfa"
 permissions:
   - { action: edit, resource: "*", effect: deny }

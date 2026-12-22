@@ -22,9 +22,14 @@ TIER = {"investigate": "easy", "easy-worker": "easy", "hard-worker": "hard", "re
 READONLY = {"investigate", "review"}
 # Effort per worker, one table per runtime. OpenCode uses neither; its effort is set per agent
 # in OPENCODE_STACKS below.
-# Claude Code: on Artificial Analysis's FrontierCode-AA 2.0, Fable 5.2 at medium beats Opus 5.5 at high for
-# about the same cost per task, and above medium Fable costs several times more.
-EFFORT_CLAUDE = {"investigate": "high", "easy-worker": "high", "hard-worker": "high", "review": "medium"}
+# Claude Code and the claude stack, Artificial Analysis Intelligence Index v5.1 (2026-12-22).
+# The old choice for orchestration and review, Fable 5.2 at medium, scored 53.54 at $4.61 and
+# 8.6 minutes per task. Opus 5.6 at medium scores 58.91 at $1.62 and 4.6 minutes per task.
+# Review shares hard-worker's Opus 5.6 at high (61.20, $2.20, 5.7 minutes). Its AA-Omniscience
+# hallucination rate is 34.7%, down from 58.5% for Fable at medium.
+# For easy work, Sonnet 5.6 at medium trades some score for lower cost and less time per task
+# (49.07, $0.74, 3.4 minutes at medium against 54.25, $1.42, 5.9 minutes at high).
+EFFORT_CLAUDE = {"investigate": "medium", "easy-worker": "medium", "hard-worker": "high", "review": "high"}
 # Codex: investigate runs at low effort, tuned for ChatGPT subscription limits, where
 # reasoning tokens count against the 5-hour window.
 EFFORT_OPENAI = {"investigate": "low", "easy-worker": "medium", "hard-worker": "high", "review": "high"}
@@ -37,12 +42,12 @@ MODELS = {
     "antigravity": {"easy": "flash",         "hard": "inherit"},
 }
 # Per-agent exceptions to the tier model, so the final check runs on the strongest model.
-# Claude Code: review runs Fable, above hard-worker's Opus. Codex: hard-worker runs GPT-6.1 Terra
+# Codex: hard-worker runs GPT-6.1 Terra
 # (half Sol's price, faster), like the easy workers but at high effort; review stays on Sol.
 # GPT-6.2 Sol (2026-11-17) costs the same as 6.1 Sol ($2 in, $10 out per 1M tokens). On Artificial
 # Analysis at high it scores engineering 58.7 and Terminal-Bench 4.0 58.6% against 6.1 Sol's 55.4 and
 # 51.5%, at $0.56 against $0.59 and 4.7 against 7.2 minutes per index task. There is no GPT-6.2 Terra.
-MODEL_OVERRIDES = {"claude": {"review": "fable"}, "codex": {"hard-worker": "gpt-6.1-terra"}}
+MODEL_OVERRIDES = {"codex": {"hard-worker": "gpt-6.1-terra"}}
 
 def model_for(runtime, agent):
     return MODEL_OVERRIDES.get(runtime, {}).get(agent, MODELS[runtime][TIER[agent]])
@@ -101,14 +106,13 @@ def oc_stack(pm, hard, easy, effort=OC_EFFORTS):
 #   opencode/longcat-2.5-free (hosted in China, 100 requests per day).
 # opencode/tidepool-alpha-free is new and missing from Zen's docs, so its data policy is unknown. Every
 # other free Zen model retains your data, trains on it, or logs it.
-# cheap-openrouter runs GPT-6.1 Terra (orchestrate, hard-worker), Muse Ember (easy tier) and Claude Haiku 5.5
-# (review; see the comment above its override). Against the MiMo V2.6 Pro they replaced, hard-worker and review
-# score higher on the Artificial Analysis index and finish index tasks 2 to 9 times faster, at the same cost per
-# index task for hard-worker and more for review ($0.26 to $0.41). Terra and Muse Ember also score higher on the
-# index than the old DeepSeek models at max, but the old stack ran those at high and below, so that comparison is
-# not like for like. No OpenRouter endpoint of the three models trains on prompts. Muse Ember is new (released
+# cheap-openrouter runs GPT-6.1 Terra (orchestrate, hard-worker), Muse Ember (easy tier) and Claude Sonnet 5.6
+# (review; see the comment above its override). Against the MiMo V2.6 Pro it replaced, hard-worker scores
+# higher on the Artificial Analysis index and finishes index tasks faster at the same cost per index task.
+# Terra and Muse Ember also score higher on the index than the old DeepSeek models at max, but the old stack
+# ran those at high and below, so that comparison is not like for like. Muse Ember is new (released
 # 2026-11-09) and has only two OpenRouter endpoints.
-# Anthropic IDs use dashes in the version (claude-opus-5-5); OpenRouter IDs use dots (claude-opus-5.5).
+# Anthropic IDs use dashes in the version (claude-opus-5-6); OpenRouter IDs use dots (claude-opus-5.6).
 OPENCODE_STACKS = {
     # Free OpenCode Zen models; the installer's default stack.
     "free":              oc_stack("opencode/deepseek-v4.1-flash-free",        "opencode/deepseek-v4.1-flash-free", "opencode/deepseek-v4.1-flash-free",
@@ -119,22 +123,22 @@ OPENCODE_STACKS = {
     # and OpenAI and Bedrock retain prompts.
     "openai":            oc_stack("openai/gpt-6.2-sol",                     "openai/gpt-6.2-sol",               "openai/gpt-6.1-terra", effort={"orchestrate": "medium"}),
     "openai-openrouter": oc_stack("openrouter/openai/gpt-6.2-sol",            "openrouter/openai/gpt-6.2-sol",      "openrouter/openai/gpt-6.1-terra", effort={"orchestrate": "medium"}),
-    "claude":            oc_stack("anthropic/claude-fable-5-2",             "anthropic/claude-opus-5-5",        "anthropic/claude-sonnet-5-5",
-                                  effort={"orchestrate": "medium", "investigate": "high", "easy-worker": "high", "review": "medium"}),
-    "claude-openrouter": oc_stack("openrouter/anthropic/claude-opus-5.5",   "openrouter/anthropic/claude-opus-5.5", "openrouter/anthropic/claude-sonnet-5.5", effort={"orchestrate": "high"}),
+    "claude":            oc_stack("anthropic/claude-opus-5-6",              "anthropic/claude-opus-5-6",        "anthropic/claude-sonnet-5-6",
+                                  effort={"orchestrate": "medium", "investigate": "medium"}),
+    "claude-openrouter": oc_stack("openrouter/anthropic/claude-opus-5.6",   "openrouter/anthropic/claude-opus-5.6", "openrouter/anthropic/claude-sonnet-5.6", effort={"orchestrate": "high"}),
     "cheap-openrouter":  oc_stack("openrouter/openai/gpt-6.1-terra",          "openrouter/openai/gpt-6.1-terra",    "openrouter/meta/muse-ember",
-                                  effort={"orchestrate": "high", "investigate": "max", "easy-worker": "max", "hard-worker": "high", "review": "max"}),
+                                  effort={"orchestrate": "high", "investigate": "max", "easy-worker": "max", "hard-worker": "high", "review": "medium"}),
     "google-openrouter": oc_stack("openrouter/google/gemini-4-neon",        "openrouter/google/gemini-4-neon",    "openrouter/google/gemini-4-neon",
                                   effort={"orchestrate": "medium", "investigate": "low", "easy-worker": "medium", "hard-worker": "high", "review": "medium"}),
 }
 # As in Codex (MODEL_OVERRIDES): hard-worker runs GPT-6.1 Terra, review stays on Sol.
 OPENCODE_STACKS["openai"]["hard-worker"]["model"] = "openai/gpt-6.1-terra"
 OPENCODE_STACKS["openai-openrouter"]["hard-worker"]["model"] = "openrouter/openai/gpt-6.1-terra"
-# As in Claude Code: review runs Fable, above hard-worker's Opus.
-OPENCODE_STACKS["claude"]["review"]["model"] = "anthropic/claude-fable-5-2"
-# On purpose: cheap-openrouter's review runs a model from a different company than hard-worker, so their blind
-# spots overlap less. Haiku 5.5 at max scores a little below Terra at high. Do not move review to an OpenAI model.
-OPENCODE_STACKS["cheap-openrouter"]["review"]["model"] = "openrouter/anthropic/claude-haiku-5.5"
+# Keep cheap-openrouter's review at Anthropic so its blind spots overlap less with GPT-6.1 Terra's.
+# Do not move review to an OpenAI model. On the Artificial Analysis Intelligence Index v5.1 (2026-12-22),
+# Sonnet 5.6 at medium scores 49.07 at $0.74 and 3.4 minutes per task against 34.05
+# at $2.28 and 18.3 minutes for Haiku 5.5 at max.
+OPENCODE_STACKS["cheap-openrouter"]["review"]["model"] = "openrouter/anthropic/claude-sonnet-5.6"
 # google-openrouter picks come from Artificial Analysis data fetched 2026-11-21, balancing cost, time and score per
 # task. Gemini 4 Neon at medium scores 54.9 at $1.90 and 8.3 min, at low 44.1 at $0.75 and 3.7 min, at high 59.6 at
 # $3.74 and 14.8 min. Carbon at medium scores 58.3 in 26 min and has the lowest hallucination rate of the Google
@@ -696,7 +700,7 @@ write("skills/orchestrate/SKILL.md", SKILL)
 write("skills/orchestrate/references/claude-code.md", """# Claude Code binding
 
 - **Dispatch:** the `Agent` tool with `subagent_type` set to `investigate`, `easy-worker`, `hard-worker`, or `review`. Worker definitions live in `~/.claude/agents/`.
-- **Model rule:** set `model` explicitly on every Agent call even though the worker file has a default. Set `investigate` and `easy-worker` to `sonnet`, `hard-worker` to `opus`, and `review` to `fable`. Never rely on the session default.
+- **Model rule:** set `model` explicitly on every Agent call even though the worker file has a default. Set `investigate` and `easy-worker` to `sonnet`, and `hard-worker` and `review` to `opus`. Never rely on the session default.
 - **Never use `subagent_type: "fork"`** for production tasks. Forks ignore the model override.
 - **Concurrency:** dispatch a whole wave in a single message, one Agent call per task, so they run concurrently.
 - **Available agents:** read the "Available agent types" list in the system prompt before dispatching. If the four workers are not listed, report blocked on worker availability.

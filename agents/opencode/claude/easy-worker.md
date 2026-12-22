@@ -1,7 +1,7 @@
 ---
 description: Cheap worker for simple, localized tasks with clear requirements and an existing pattern to follow. Code, config, docs, or content.
 mode: subagent
-model: anthropic/claude-sonnet-5-5#high
+model: anthropic/claude-sonnet-5-6#medium
 color: "#22c55e"
 permissions:
   - { action: edit, resource: "*", effect: allow }

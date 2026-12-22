@@ -38,7 +38,7 @@ HOME = Path.home().resolve()
 
 WORKERS = ["investigate", "easy-worker", "hard-worker", "review"]
 # Claude Code binding (skills/orchestrate/references/claude-code.md).
-CLAUDE_WORKER_MODEL = {"investigate": "sonnet", "easy-worker": "sonnet", "hard-worker": "opus", "review": "fable"}
+CLAUDE_WORKER_MODEL = {"investigate": "sonnet", "easy-worker": "sonnet", "hard-worker": "opus", "review": "opus"}
 
 # Built-in tools the session gets. No tool that runs commands or code, and no web tool,
 # so no process in a run can execute a shell command. Workers keep Read/Grep/Glob/Edit/Write.
@@ -860,7 +860,7 @@ def print_table(records):
 def main():
     ap = argparse.ArgumentParser(description="Behavioral evals for the orchestrate skill (see evals/README.md).")
     ap.add_argument("--runtime", default="claude-code", choices=list(RUNTIMES))
-    ap.add_argument("--model", help="orchestrator (session) model, e.g. sonnet, opus, fable")
+    ap.add_argument("--model", help="orchestrator (session) model, e.g. sonnet or opus")
     ap.add_argument("--effort", help="Claude Code session effort: low, medium, high, xhigh, max")
     ap.add_argument("--baseline", action="store_true", help="send the same queries without invoking the skill")
     ap.add_argument("--scenario", action="append", help="scenario name or unique prefix (repeatable); default all")

@@ -1,7 +1,7 @@
 ---
 description: Orchestrator that plans work, routes tasks by tier, and verifies non-trivial results through review before finishing
 mode: primary
-model: openrouter/anthropic/claude-opus-5.5#high
+model: openrouter/anthropic/claude-opus-5.6#high
 color: "#a78bfa"
 permissions:
   - { action: edit, resource: "*", effect: deny }

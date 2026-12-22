@@ -1,7 +1,7 @@
 ---
 description: Read-only research worker. Gathers facts from code and documentation and reports what exists, how it works, and where things live.
 mode: subagent
-model: anthropic/claude-sonnet-5-5#high
+model: anthropic/claude-sonnet-5-6#medium
 color: "#38bdf8"
 permissions:
   - { action: edit, resource: "*", effect: deny }

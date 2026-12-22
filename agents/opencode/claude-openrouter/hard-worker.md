@@ -1,7 +1,7 @@
 ---
 description: Strong worker for complex tasks spanning architecture, multiple modules, security, concurrency, migrations, performance, difficult debugging, or complex UI.
 mode: subagent
-model: openrouter/anthropic/claude-opus-5.5#high
+model: openrouter/anthropic/claude-opus-5.6#high
 color: "#f59e0b"
 permissions:
   - { action: edit, resource: "*", effect: allow }

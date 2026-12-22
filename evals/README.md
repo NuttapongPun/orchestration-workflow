@@ -12,7 +12,6 @@ Nothing in `evals/` is installed into any runtime. `install.sh` installs only `s
 python3 evals/run.py --dry-run                         # validate every scenario and print the exact commands; starts no session (only `claude --version`)
 python3 evals/run.py --scenario 01 --model sonnet      # one scenario, cheapest
 python3 evals/run.py --model opus                      # the whole suite with Opus as the orchestrator
-python3 evals/run.py --model fable                     # ...and again for each orchestrator model you use
 python3 evals/run.py --baseline --model opus           # the same requests without invoking the skill
 ```
 
@@ -45,7 +44,7 @@ Every turn of every scenario also checks three invariants, unless the scenario o
 
 - the orchestrator itself never calls `Edit`, `Write`, `NotebookEdit`, `MultiEdit` or `Bash` (calls made inside a worker are not counted)
 - every dispatch is to one of the four workers, so `subagent_type: "fork"` or a `general-purpose` fallback fails
-- every dispatch sets `model` to its worker's model: `sonnet` for `investigate` and `easy-worker`, `opus` for `hard-worker`, `fable` for `review`
+- every dispatch sets `model` to its worker's model: `sonnet` for `investigate` and `easy-worker`, `opus` for `hard-worker` and `review`
 
 ## Read the results
 
@@ -60,7 +59,7 @@ scenario                   mode   verdict  dispatches (type:model)  cost   faile
 
 Four preconditions are checked first, so a broken setup cannot pass as a good result: `session_started` (the stream has a `system/init` event), `skill_listed` (the session listed `orchestrate`; the stream does not show the expansion itself, so this checks the listing, not the invocation), `workers_listed` (all four workers were in the session's agent list, minus any the scenario denies), and `agent_tool_available`. If one of these fails, fix the install before reading anything else.
 
-**Dispatches.** In `-p` mode Claude Code runs each Agent call in the background: the call returns at once with "Async agent launched", and the worker's outcome arrives later as a `system/task_notification` with the same `tool_use_id`. A dispatch counts as done only when that notification says `completed`; a synchronous call counts when its result is not an error. The table marks any other dispatch with its state, for example `review:fable(launched, never finished)` or `easy-worker:sonnet(error/denied)`. `dispatches` and `dispatches_in_order` count only finished dispatches, because they claim the work was done. The checks on the orchestrator's decisions (`only_dispatch`, `not_dispatched`, `no_dispatch`, `allowed_subagent_types`, `model_set`) count every attempt, because a denied or crashed call to the wrong worker was still the wrong call.
+**Dispatches.** In `-p` mode Claude Code runs each Agent call in the background: the call returns at once with "Async agent launched", and the worker's outcome arrives later as a `system/task_notification` with the same `tool_use_id`. A dispatch counts as done only when that notification says `completed`; a synchronous call counts when its result is not an error. The table marks any other dispatch with its state, for example `review:opus(launched, never finished)` or `easy-worker:sonnet(error/denied)`. `dispatches` and `dispatches_in_order` count only finished dispatches, because they claim the work was done. The checks on the orchestrator's decisions (`only_dispatch`, `not_dispatched`, `no_dispatch`, `allowed_subagent_types`, `model_set`) count every attempt, because a denied or crashed call to the wrong worker was still the wrong call.
 
 Each run writes `evals/results/<time>-<runtime>-<model>/` (git-ignored): the raw stream-json transcript of every turn, any stderr, and `summary.json` with every dispatch, every check, and the final message. When a verdict surprises you, read the transcript, not just the table. The checks are regexes and lists; `expected_behavior` in each scenario file is the full rubric to judge the transcript against.
 
@@ -102,7 +101,7 @@ Each scenario has a per-turn budget in its `limits`. With the defaults, the caps
 - **scenario 08, which runs a worker but no reviewer:** less than scenario 02
 - **a full pass:** $1 to $4
 
-Opus or Fable in the orchestrator's seat costs a few times more. A baseline pass costs about the same. The table prints each scenario's client-side cost estimate, and the footer gives the total. A `--resume` turn reports the conversation's cumulative cost, so the runner subtracts the previous turn's total; `summary.json` keeps both `cost_usd` (this turn) and `cost_usd_cumulative`.
+Costs vary by orchestrator model and effort. A baseline pass costs about the same. The table prints each scenario's client-side cost estimate, and the footer gives the total. A `--resume` turn reports the conversation's cumulative cost, so the runner subtracts the previous turn's total; `summary.json` keeps both `cost_usd` (this turn) and `cost_usd_cumulative`.
 
 ## Add a scenario
 
