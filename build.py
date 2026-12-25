@@ -106,12 +106,13 @@ def oc_stack(pm, hard, easy, effort=OC_EFFORTS):
 #   opencode/longcat-2.5-free (hosted in China, 100 requests per day).
 # opencode/tidepool-alpha-free is new and missing from Zen's docs, so its data policy is unknown. Every
 # other free Zen model retains your data, trains on it, or logs it.
-# cheap-openrouter runs GPT-6.1 Terra (orchestrate, hard-worker), Muse Ember (easy tier) and Claude Sonnet 5.6
-# (review; see the comment above its override). Against the MiMo V2.6 Pro it replaced, hard-worker scores
-# higher on the Artificial Analysis index and finishes index tasks faster at the same cost per index task.
-# Terra and Muse Ember also score higher on the index than the old DeepSeek models at max, but the old stack
-# ran those at high and below, so that comparison is not like for like. Muse Ember is new (released
-# 2026-11-09) and has only two OpenRouter endpoints.
+# cheap-openrouter runs GPT-6.1 Terra (orchestrate), Muse Ember 1.1 (easy tier), GPT-6.2 Sol (hard-worker) and
+# Claude Sonnet 5.6 (review; see the comment above its override). On the Artificial Analysis Coding Agent Index v2.1
+# (read 2026-12-26), Muse Ember 1.1 at max scores 45.9 at $0.077 and 20.3 min per task against 39.7 at $0.216 and
+# 19.9 min for Muse Ember. Its AA-Omniscience hallucination rate is higher (24.2% against 17.4%), and users report that
+# it sometimes announces a tool call and then stops. On the Intelligence Index v5.1.1, a different test, Sol at medium
+# scores 47.9 at $0.474 and 4.3 min against 37.9 at $0.312 and 5.5 min for Terra at high, the previous choice. Sol's
+# AA-Omniscience hallucination rate is also higher (61.1% against 37.0%).
 # Anthropic IDs use dashes in the version (claude-opus-5-6); OpenRouter IDs use dots (claude-opus-5.6).
 OPENCODE_STACKS = {
     # Free OpenCode Zen models; the installer's default stack.
@@ -119,32 +120,34 @@ OPENCODE_STACKS = {
                                   effort={"orchestrate": "high", "investigate": "high", "easy-worker": "high", "hard-worker": "max", "review": "max"}),
     # The OpenAI orchestrators run GPT-6.2 Sol at medium, the effort OpenAI's guide says to start with: on
     # Artificial Analysis it scores 56.2 against 58.7 at high, at $0.41 and 3.3 min per index task against
-    # $0.56 and 4.7. On OpenRouter no GPT-6.2 Sol endpoint trains on prompts; Azure keeps zero retention,
-    # and OpenAI and Bedrock retain prompts.
+    # $0.56 and 4.7. On OpenRouter no GPT-6.2 Sol endpoint trains on prompts; OpenAI and Azure may retain prompts
+    # to prevent abuse, and Bedrock and Vertex retain them.
     "openai":            oc_stack("openai/gpt-6.2-sol",                     "openai/gpt-6.2-sol",               "openai/gpt-6.1-terra", effort={"orchestrate": "medium"}),
     "openai-openrouter": oc_stack("openrouter/openai/gpt-6.2-sol",            "openrouter/openai/gpt-6.2-sol",      "openrouter/openai/gpt-6.1-terra", effort={"orchestrate": "medium"}),
     "claude":            oc_stack("anthropic/claude-opus-5-6",              "anthropic/claude-opus-5-6",        "anthropic/claude-sonnet-5-6",
                                   effort={"orchestrate": "medium", "investigate": "medium"}),
     "claude-openrouter": oc_stack("openrouter/anthropic/claude-opus-5.6",   "openrouter/anthropic/claude-opus-5.6", "openrouter/anthropic/claude-sonnet-5.6", effort={"orchestrate": "high"}),
-    "cheap-openrouter":  oc_stack("openrouter/openai/gpt-6.1-terra",          "openrouter/openai/gpt-6.1-terra",    "openrouter/meta/muse-ember",
-                                  effort={"orchestrate": "high", "investigate": "max", "easy-worker": "max", "hard-worker": "high", "review": "medium"}),
+    "cheap-openrouter":  oc_stack("openrouter/openai/gpt-6.1-terra",          "openrouter/openai/gpt-6.2-sol",      "openrouter/meta/muse-ember-1.1",
+                                  effort={"orchestrate": "high", "investigate": "max", "easy-worker": "max", "hard-worker": "medium", "review": "medium"}),
     "google-openrouter": oc_stack("openrouter/google/gemini-4-neon",        "openrouter/google/gemini-4-neon",    "openrouter/google/gemini-4-neon",
                                   effort={"orchestrate": "medium", "investigate": "low", "easy-worker": "medium", "hard-worker": "high", "review": "medium"}),
 }
 # As in Codex (MODEL_OVERRIDES): hard-worker runs GPT-6.1 Terra, review stays on Sol.
 OPENCODE_STACKS["openai"]["hard-worker"]["model"] = "openai/gpt-6.1-terra"
 OPENCODE_STACKS["openai-openrouter"]["hard-worker"]["model"] = "openrouter/openai/gpt-6.1-terra"
-# Keep cheap-openrouter's review at Anthropic so its blind spots overlap less with GPT-6.1 Terra's.
+# Keep cheap-openrouter's review at Anthropic so its blind spots overlap less with GPT-6.2 Sol's.
 # Do not move review to an OpenAI model. On the Artificial Analysis Intelligence Index v5.1 (2026-12-22),
 # Sonnet 5.6 at medium scores 49.07 at $0.74 and 3.4 minutes per task against 34.05
 # at $2.28 and 18.3 minutes for Haiku 5.5 at max.
 OPENCODE_STACKS["cheap-openrouter"]["review"]["model"] = "openrouter/anthropic/claude-sonnet-5.6"
-# google-openrouter picks come from Artificial Analysis data fetched 2026-11-21, balancing cost, time and score per
-# task. Gemini 4 Neon at medium scores 54.9 at $1.90 and 8.3 min, at low 44.1 at $0.75 and 3.7 min, at high 59.6 at
-# $3.74 and 14.8 min. Carbon at medium scores 58.3 in 26 min and has the lowest hallucination rate of the Google
-# variants measured. Neon at medium beats Gemini 4 Hydrogen at high (50.8 at $1.87 and 9.2 min), and Neon at low
-# beats Hydrogen at medium (41.2 at $0.80 and 4.1 min). Gemini 4 Argon and Gemini 3.8 Flash score lower for more
-# cost. OpenCode issues #55694 and #64967 (OpenRouter) and #64628 (OpenCode Go) report failed tool calls on Argon.
+# google-openrouter picks balance cost, time and score per task. On the Artificial Analysis Intelligence Index v5.1.1
+# (read 2026-12-26), Gemini 4 Neon at medium scores 50.5 at $2.18 and 7.7 min, at low 38.8 at $1.02 and 3.5 min, at
+# high 56.8 at $4.36 and 13.5 min. Carbon at medium scores 53.5 at $7.45 in 22.5 min with a 4.2% hallucination rate.
+# Neon at medium scores higher than Gemini 4 Hydrogen at high (47.3 at $2.19 and 8.4 min), and Neon at low scores
+# higher than Hydrogen at medium (36.4 at $0.95 and 3.9 min). Gemini Helium was compared too. Neon stays because at
+# medium it beats Helium at high (50.1 at $2.25 and 7.4 min) on score and cost. Helium at medium is slightly ahead of
+# Neon at low (39.9 at $0.91 and 3.4 min), a small gain. OpenCode issues #55694 and #64967 (OpenRouter) and #64628
+# (OpenCode Go) report failed tool calls on Gemini 4 Argon.
 # On purpose, review runs Carbon, a different model from hard-worker. No Google model has a `max` variant. Neon also
 # has `xhigh`, which OC_EFFORT_LEVELS does not accept, so `high` is the top level this file can write.
 OPENCODE_STACKS["google-openrouter"]["review"]["model"] = "openrouter/google/gemini-4-carbon"

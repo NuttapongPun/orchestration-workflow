@@ -82,13 +82,13 @@ curl -fsSL https://raw.githubusercontent.com/NuttapongPun/orchestration-workflow
 | `openai-openrouter` | GPT-6.2 Sol | GPT-6.1 Terra | GPT-6.1 Terra | GPT-6.2 Sol | OpenRouter |
 | `claude-openrouter` | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Opus 5.6 | Claude Opus 5.6 | OpenRouter |
 | `google-openrouter` | Gemini 4 Neon | Gemini 4 Neon | Gemini 4 Neon | Gemini 4 Carbon | OpenRouter |
-| `cheap-openrouter` | GPT-6.1 Terra | Muse Ember | GPT-6.1 Terra | Claude Sonnet 5.6 | OpenRouter |
+| `cheap-openrouter` | GPT-6.1 Terra | Muse Ember 1.1 | GPT-6.2 Sol | Claude Sonnet 5.6 | OpenRouter |
 
 Every stack except `free` needs its provider linked first with `opencode auth login`. Installing a different stack replaces the installed OpenCode agent files, so start a fresh session afterwards. The `free` stack costs nothing, but its model is weaker, so read the review verdicts yourself. The free offer is for a limited time.
 
 **How the models are chosen.** Each stack balances result quality, cost per task, and time per task. In most stacks the strongest model orchestrates and reviews, and cheaper, faster models do the simple work.
 
-**Your data.** `free` uses a model whose provider keeps no data and does not train on it. On OpenRouter stacks, you can block providers that train on your prompts in your [OpenRouter privacy settings](https://openrouter.ai/settings/privacy). Muse Ember, in `cheap-openrouter`, has two providers: Meta keeps prompts for 30 days, and Google Vertex keeps some for safety checks. A strict zero-retention setting there may leave Muse Ember with no provider.
+**Your data.** `free` uses a model whose provider keeps no data and does not train on it. On OpenRouter stacks, you can block providers that train on your prompts in your [OpenRouter privacy settings](https://openrouter.ai/settings/privacy). Muse Ember 1.1, in `cheap-openrouter`, has three providers, and OpenRouter lists none of them as training on prompts. Meta keeps prompts. Azure and Google Vertex may keep them, only to prevent abuse. With OpenRouter's "ZDR only" setting, every OpenRouter stack has at least one model with no provider by default, so none of them work with it.
 
 ## Requirements and known risks
 

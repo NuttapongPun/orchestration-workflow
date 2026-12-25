@@ -1,7 +1,7 @@
 ---
 description: Cheap worker for simple, localized tasks with clear requirements and an existing pattern to follow. Code, config, docs, or content.
 mode: subagent
-model: openrouter/meta/muse-ember#max
+model: openrouter/meta/muse-ember-1.1#max
 color: "#22c55e"
 permissions:
   - { action: edit, resource: "*", effect: allow }
